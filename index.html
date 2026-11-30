@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>HW Garage — Облік колекції</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <h1>HW <span>GARAGE</span></h1>
+      <div class="stats" id="statsDisplay">Всього: 0</div>
+    </div>
+    
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Пошук за назвою, кольором, серією або Toy #...">
+    </div>
+
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-filter="all">Усі</button>
+      <button class="chip" data-filter="imposter">Imposter</button>
+      <button class="chip" data-filter="Спорткар">Спорткари</button>
+      <button class="chip" data-filter="Суперкар / Гіперкар">Суперкари</button>
+      <button class="chip" data-filter="Маслкар">Маслкари</button>
+      <button class="chip" data-filter="JDM / Тюнінг">JDM</button>
+      <button class="chip" data-filter="Ретро класика">Ретро</button>
+      <button class="chip" data-filter="Седан / Універсал">Седани / Універсали</button>
+      <button class="chip" data-filter="Хетчбек / Купе">Хетчбеки</button>
+      <button class="chip" data-filter="Кабріолет / Родстер">Кабріолети</button>
+      <button class="chip" data-filter="Позашляховик (SUV / 4x4)">Позашляховики</button>
+      <button class="chip" data-filter="Пікап / Вантажівка">Пікапи</button>
+      <button class="chip" data-filter="Ралі / Трековий болід">Ралі / Трек</button>
+      <button class="chip" data-filter="Електрокар">Електрокари</button>
+    </div>
+  </header>
+
+  <main class="catalog-grid" id="catalogGrid">
+    <!-- Картки моделей рендеряться тут -->
+  </main>
+
+  <button class="fab-add" id="openModalBtn" aria-label="Додати модель">+</button>
+
+  <!-- Модальне вікно додавання -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Нова модель</h2>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      
+      <form id="carForm">
+        <div class="form-group">
+          <label>Фото моделі (камера або галерея)</label>
+          <input type="file" id="carPhoto" accept="image/*" capture="environment">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Назва моделі *</label>
+            <input type="text" id="carName" placeholder="'71 Datsun 510" required>
+          </div>
+          <div class="form-group small">
+            <label>Toy # *</label>
+            <input type="text" id="carToyId" placeholder="HKG43" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Серія *</label>
+            <input type="text" id="carSeries" placeholder="HW J-Imports" required>
+          </div>
+          <div class="form-group small">
+            <label>Рік</label>
+            <input type="number" id="carYear">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Колір *</label>
+            <input type="text" id="carColor" placeholder="Червоний металік" required>
+          </div>
+          <div class="form-group">
+            <label>Категорія</label>
+            <select id="carCategory">
+              <option value="imposter" selected>imposter</option>
+              <option value="Спорткар">Спорткар</option>
+              <option value="Суперкар / Гіперкар">Суперкар / Гіперкар</option>
+              <option value="Маслкар">Маслкар</option>
+              <option value="JDM / Тюнінг">JDM / Тюнінг</option>
+              <option value="Ретро класика">Ретро класика</option>
+              <option value="Седан / Універсал">Седан / Універсал</option>
+              <option value="Хетчбек / Купе">Хетчбек / Купе</option>
+              <option value="Кабріолет / Родстер">Кабріолет / Родстер</option>
+              <option value="Позашляховик (SUV / 4x4)">Позашляховик (SUV / 4x4)</option>
+              <option value="Пікап / Вантажівка">Пікап / Вантажівка</option>
+              <option value="Ралі / Трековий болід">Ралі / Трековий болід</option>
+              <option value="Електрокар">Електрокар</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Зберегти в гараж</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальне вікно підтвердження видалення -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-content confirm-modal">
+      <div class="modal-header">
+        <h2>Видалити модель?</h2>
+        <button class="close-btn" id="closeDeleteModalBtn">&times;</button>
+      </div>
+      <p class="confirm-text">Ви дійсно хочете прибрати <strong id="deleteCarName">цю модель</strong> з гаража?</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-cancel" id="cancelDeleteBtn">Скасувати</button>
+        <button type="button" class="btn-danger" id="confirmDeleteBtn">Видалити</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
