@@ -3,8 +3,8 @@ const SUPABASE_URL = 'https://bwmwvfthqpncvsrxdout.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2p1iWlFLVicnpEJR3xy6oA_PASuJq0i';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Реєстрація Service Worker для PWA
-if ('serviceWorker' in navigator) {
+// Реєстрація Service Worker для PWA (лише по http/https)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
       .catch(err => console.error('SW error:', err));
