@@ -153,12 +153,24 @@ body {
   background: var(--bg-card);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: 16px;
   font-size: 0.8rem;
   white-space: nowrap;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transition: all 0.15s ease;
+}
+
+.chip-count {
+  background: var(--bg-main);
+  color: var(--text-muted);
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .chip.active {
@@ -166,6 +178,11 @@ body {
   color: #fff;
   border-color: var(--accent);
   font-weight: 600;
+}
+
+.chip.active .chip-count {
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
 }
 
 /* Сітка карток */

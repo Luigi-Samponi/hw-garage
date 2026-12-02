@@ -3,6 +3,7 @@ const SUPABASE_URL = 'https://bwmwvfthqpncvsrxdout.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2p1iWlFLVicnpEJR3xy6oA_PASuJq0i';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+
 // Реєстрація Service Worker для PWA
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
@@ -167,8 +168,34 @@ function compressImage(file, maxWidth = 500) {
   });
 }
 
+// Оновлення лічильників на кнопках фільтрів
+function updateFilterCounts() {
+  // Рахуємо кількість моделей, що підходять під поточний пошуковий запит
+  const searchedCars = cars.filter(car =>
+    car.name.toLowerCase().includes(searchQuery) ||
+    (car.toyId && car.toyId.toLowerCase().includes(searchQuery)) ||
+    (car.series && car.series.toLowerCase().includes(searchQuery)) ||
+    (car.color && car.color.toLowerCase().includes(searchQuery))
+  );
+
+  document.querySelectorAll('#filterChips .chip').forEach(chip => {
+    // Запам'ятовуємо оригінальну назву кнопки один раз
+    if (!chip.dataset.label) {
+      chip.dataset.label = chip.textContent.trim();
+    }
+
+    const filterValue = chip.dataset.filter;
+    const count = filterValue === 'all'
+      ? searchedCars.length
+      : searchedCars.filter(c => c.category === filterValue).length;
+
+    chip.innerHTML = `${chip.dataset.label} <span class="chip-count">${count}</span>`;
+  });
+}
+
 // Рендер карток
 function renderCatalog() {
+  updateFilterCounts();
   const filtered = cars.filter(car => {
     const matchesSearch = 
       car.name.toLowerCase().includes(searchQuery) ||
@@ -258,10 +285,11 @@ searchInput.addEventListener('input', (e) => {
 });
 
 filterChips.addEventListener('click', (e) => {
-  if (!e.target.classList.contains('chip')) return;
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  e.target.classList.add('active');
-  currentFilter = e.target.dataset.filter;
+  chip.classList.add('active');
+  currentFilter = chip.dataset.filter;
   renderCatalog();
 });
 
