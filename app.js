@@ -1,5 +1,5 @@
 // 1. Налаштування підключення до Supabase (ВСТАВ СВОЇ ДАНІ)
-const SUPABASE_URL = 'https://bwmwvfthqpncvsrxdout.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://bwmwvfthqpncvsrxdout.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2p1iWlFLVicnpEJR3xy6oA_PASuJq0i';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
