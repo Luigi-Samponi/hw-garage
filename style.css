@@ -1,12 +1,27 @@
 :root {
   --bg-main: #0f172a;
+  --bg-header: rgba(15, 23, 42, 0.92);
   --bg-card: #1e293b;
   --accent: #f97316;
   --accent-hover: #ea580c;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --border: #334155;
-  --gold: #eab308;
+  --img-bg: #0b1120;
+  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="light"] {
+  --bg-main: #f1f5f9;
+  --bg-header: rgba(248, 250, 252, 0.92);
+  --bg-card: #ffffff;
+  --accent: #f97316;
+  --accent-hover: #ea580c;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border: #cbd5e1;
+  --img-bg: #e2e8f0;
+  --card-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 * {
@@ -21,16 +36,19 @@ body {
   color: var(--text-main);
   padding-bottom: 85px;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Верхня панель */
 .app-header {
   position: sticky;
   top: 0;
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--bg-header);
   backdrop-filter: blur(8px);
   padding: 14px 16px 10px;
   border-bottom: 1px solid var(--border);
   z-index: 10;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .header-top {
@@ -49,14 +67,60 @@ body {
   color: var(--accent);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .stats {
   font-size: 0.85rem;
   color: var(--text-muted);
   background: var(--bg-card);
+  border: 1px solid var(--border);
   padding: 4px 10px;
   border-radius: 12px;
 }
 
+.btn-theme {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  width: 30px;
+  height: 28px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-theme:hover {
+  border-color: var(--accent);
+}
+
+.btn-theme:active {
+  transform: scale(0.92);
+}
+
+.btn-auth {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.btn-auth:hover {
+  border-color: var(--accent);
+}
+
+/* Пошук та фільтри */
 .search-bar input {
   width: 100%;
   padding: 10px 14px;
@@ -66,6 +130,7 @@ body {
   color: var(--text-main);
   font-size: 0.95rem;
   outline: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .search-bar input:focus {
@@ -93,6 +158,7 @@ body {
   font-size: 0.8rem;
   white-space: nowrap;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .chip.active {
@@ -118,13 +184,15 @@ body {
   display: flex;
   flex-direction: column;
   position: relative;
+  box-shadow: var(--card-shadow);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .car-img {
   width: 100%;
   height: 125px;
   object-fit: cover;
-  background: #0b1120;
+  background: var(--img-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -136,7 +204,8 @@ body {
   position: absolute;
   top: 8px;
   left: 8px;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.82);
+  color: #f8fafc;
   padding: 2px 7px;
   border-radius: 6px;
   font-size: 0.7rem;
@@ -144,22 +213,21 @@ body {
   text-transform: uppercase;
 }
 
-.badge-sth, .badge-th {
-  background: var(--gold);
-  color: #000;
-}
-
 .btn-delete {
   position: absolute;
   top: 8px;
   right: 8px;
-  background: rgba(239, 68, 68, 0.85);
-  color: white;
+  background: rgba(239, 68, 68, 0.88);
+  color: #fff;
   border: none;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -168,14 +236,25 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex: 1; /* Розтягує блок інфо на всю доступну висоту картки */
+  flex: 1;
+}
+
+.car-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.car-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 .car-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: auto; /* Притискає футер та кнопку до низу картки */
+  margin-top: auto;
   padding-top: 6px;
   border-top: 1px solid var(--border);
   font-size: 0.75rem;
@@ -219,22 +298,20 @@ body {
   box-shadow: 0 4px 14px rgba(249, 115, 22, 0.45);
   cursor: pointer;
   z-index: 20;
-
-  /* Ідеальне центрування + збільшення плюса */
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 38px;
   font-weight: 400;
   line-height: 1;
-  padding: 0 0 3px 0; /* Мікрокорекція оптичного центру для символу "+" */
+  padding: 0 0 3px 0;
 }
 
 .fab-add:active {
   transform: scale(0.95);
 }
 
-/* Модальне вікно */
+/* Модальні вікна (додавання / редагування / вхід) */
 .modal-overlay {
   display: none;
   position: fixed;
@@ -242,9 +319,9 @@ body {
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(4px);
   z-index: 30;
-  align-items: center;      /* Центрування по вертикалі */
-  justify-content: center;  /* Центрування по горизонталі */
-  padding: 16px;            /* Відступи від країв екрана на мобільних */
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 
 .modal-overlay.open {
@@ -253,11 +330,12 @@ body {
 
 .modal-content {
   background: var(--bg-card);
+  color: var(--text-main);
   width: 100%;
-  max-width: 440px;         /* Обмеження ширини для компактності */
+  max-width: 440px;
   max-height: 90vh;
   overflow-y: auto;
-  border-radius: 16px;      /* Заокруглення всіх 4 кутів */
+  border-radius: 16px;
   border: 1px solid var(--border);
   padding: 20px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
@@ -318,6 +396,11 @@ input, select {
   font-size: 0.9rem;
 }
 
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
 .btn-submit {
   width: 100%;
   padding: 12px;
@@ -329,6 +412,15 @@ input, select {
   font-weight: 600;
   margin-top: 8px;
   cursor: pointer;
+}
+
+.btn-submit:hover {
+  background: var(--accent-hover);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Модальне вікно підтвердження видалення */
@@ -377,28 +469,7 @@ input, select {
   transform: scale(0.97);
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* авторизація */
-.btn-auth {
-  background: var(--bg-card);
-  color: var(--text-main);
-  border: 1px solid var(--border);
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.btn-auth:hover {
-  border-color: var(--accent);
-}
-
-/* Приховуємо елементи редагування, якщо користувач не авторизований */
+/* Приховуємо елементи редагування для неавторизованих гостей */
 body:not(.is-admin) .fab-add,
 body:not(.is-admin) .btn-delete,
 body:not(.is-admin) .btn-edit {

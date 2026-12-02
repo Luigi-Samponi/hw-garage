@@ -34,6 +34,33 @@ const loginModal = document.getElementById('loginModal');
 const loginForm = document.getElementById('loginForm');
 const loginSubmitBtn = document.getElementById('loginSubmitBtn');
 
+// Керування темою (Темна / Денна)
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(theme) {
+  if (theme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    themeToggleBtn.textContent = '🌙';
+    if (metaThemeColor) metaThemeColor.setAttribute('content', '#f8fafc');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    themeToggleBtn.textContent = '☀️';
+    if (metaThemeColor) metaThemeColor.setAttribute('content', '#0f172a');
+  }
+}
+
+// Завантажуємо збережену тему при старті
+const savedTheme = localStorage.getItem('hw_theme') || 'dark';
+applyTheme(savedTheme);
+
+themeToggleBtn.onclick = () => {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const nextTheme = isLight ? 'dark' : 'light';
+  localStorage.setItem('hw_theme', nextTheme);
+  applyTheme(nextTheme);
+};
+
 function setCurrentYear() {
   yearInput.value = new Date().getFullYear();
 }
