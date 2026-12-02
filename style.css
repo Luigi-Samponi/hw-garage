@@ -492,3 +492,32 @@ body:not(.is-admin) .btn-delete,
 body:not(.is-admin) .btn-edit {
   display: none !important;
 }
+
+/* Золоте підсвічування для категорії "Рідкісні" */
+.car-card.is-rare {
+  border: 1.5px solid #eab308;
+  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.28);
+  background: linear-gradient(180deg, rgba(234, 179, 8, 0.1) 0%, var(--bg-card) 45%);
+}
+
+.car-card.is-rare:hover {
+  border-color: #facc15;
+  box-shadow: 0 6px 20px rgba(234, 179, 8, 0.4);
+}
+
+.car-card.is-rare .car-badge {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(234, 179, 8, 0.45);
+}
+
+.chip-rare {
+  border-color: rgba(234, 179, 8, 0.55);
+  color: #eab308;
+}
+
+.chip-rare.active {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  border-color: #eab308;
+  color: #0f172a;
+}

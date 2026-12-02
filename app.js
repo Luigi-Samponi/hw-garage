@@ -212,8 +212,9 @@ function renderCatalog() {
   grid.innerHTML = '';
 
   filtered.forEach(car => {
+    const isRare = car.category === 'Рідкісні';
     const card = document.createElement('div');
-    card.className = 'car-card';
+    card.className = `car-card ${isRare ? 'is-rare' : ''}`;
 
     const badgeHtml = car.category ? `<span class="car-badge">${car.category}</span>` : '';
     const imgHtml = car.photo 
