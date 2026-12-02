@@ -1,3 +1,8 @@
+// 1. Налаштування підключення до Supabase (ВСТАВ СВОЇ ДАНІ)
+const SUPABASE_URL = 'https://bwmwvfthqpncvsrxdout.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_2p1iWlFLVicnpEJR3xy6oA_PASuJq0i';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 // Реєстрація Service Worker для PWA
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -6,23 +11,11 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Стан додатку
-let cars = JSON.parse(localStorage.getItem('hw_collection')) || [
-  {
-    id: 1,
-    name: "'71 Datsun 510",
-    toyId: "HKG43",
-    series: "HW J-Imports",
-    year: "2024",
-    color: "Білий / Червоний",
-    category: "JDM / Тюнінг",
-    photo: ""
-  }
-];
-
+// Локальний кеш на випадок відсутності мережі
+let cars = JSON.parse(localStorage.getItem('hw_collection')) || [];
 let currentFilter = 'all';
 let searchQuery = '';
-let editingCarId = null; // ID моделі, яку зараз редагуємо (null — якщо додаємо нову)
+let editingCarId = null;
 
 // Елементи DOM
 const grid = document.getElementById('catalogGrid');
@@ -35,13 +28,42 @@ const yearInput = document.getElementById('carYear');
 const modalTitle = addModal.querySelector('.modal-header h2');
 const submitBtn = carForm.querySelector('.btn-submit');
 
-// Встановлення поточного року за замовчуванням
 function setCurrentYear() {
   yearInput.value = new Date().getFullYear();
 }
 setCurrentYear();
 
-// Функція стиснення фото перед збереженням
+// Завантаження актуального списку з сервера
+async function loadCarsFromServer() {
+  statsDisplay.textContent = 'Синхронізація...';
+  const { data, error } = await db
+    .from('cars')
+    .select('*')
+    .order('id', { ascending: false });
+
+  if (error) {
+    console.error('Помилка завантаження:', error);
+    statsDisplay.textContent = `Офлайн: ${cars.length}`;
+    return;
+  }
+
+  // Приводимо поля з бази (toy_id) до формату інтерфейсу (toyId)
+  cars = data.map(row => ({
+    id: row.id,
+    name: row.name,
+    toyId: row.toy_id || '',
+    series: row.series || '',
+    year: row.year || '',
+    color: row.color || '',
+    category: row.category || 'imposter',
+    photo: row.photo || ''
+  }));
+
+  localStorage.setItem('hw_collection', JSON.stringify(cars));
+  renderCatalog();
+}
+
+// Стиснення фото перед відправкою
 function compressImage(file, maxWidth = 500) {
   return new Promise((resolve) => {
     if (!file) return resolve('');
@@ -107,13 +129,7 @@ function renderCatalog() {
   });
 }
 
-// Збереження в localStorage
-function saveData() {
-  localStorage.setItem('hw_collection', JSON.stringify(cars));
-  renderCatalog();
-}
-
-// Логіка модального вікна видалення
+// Видалення з сервера
 const deleteModal = document.getElementById('deleteModal');
 const deleteCarName = document.getElementById('deleteCarName');
 let carIdToDelete = null;
@@ -121,7 +137,6 @@ let carIdToDelete = null;
 window.deleteCar = function(id) {
   const car = cars.find(c => c.id === id);
   if (!car) return;
-  
   carIdToDelete = id;
   deleteCarName.textContent = car.name;
   deleteModal.classList.add('open');
@@ -135,15 +150,26 @@ function closeDeleteModal() {
 document.getElementById('closeDeleteModalBtn').onclick = closeDeleteModal;
 document.getElementById('cancelDeleteBtn').onclick = closeDeleteModal;
 
-document.getElementById('confirmDeleteBtn').onclick = () => {
+document.getElementById('confirmDeleteBtn').onclick = async () => {
   if (carIdToDelete !== null) {
-    cars = cars.filter(c => c.id !== carIdToDelete);
-    saveData();
+    const id = carIdToDelete;
+    closeDeleteModal();
+    statsDisplay.textContent = 'Видалення...';
+
+    const { error } = await db.from('cars').delete().eq('id', id);
+    if (error) {
+      alert('Помилка видалення з сервера: ' + error.message);
+      renderCatalog();
+      return;
+    }
+
+    cars = cars.filter(c => c.id !== id);
+    localStorage.setItem('hw_collection', JSON.stringify(cars));
+    renderCatalog();
   }
-  closeDeleteModal();
 };
 
-// Події пошуку та фільтрів
+// Пошук та фільтри
 searchInput.addEventListener('input', (e) => {
   searchQuery = e.target.value.toLowerCase().trim();
   renderCatalog();
@@ -157,7 +183,7 @@ filterChips.addEventListener('click', (e) => {
   renderCatalog();
 });
 
-// Відкриття вікна для НОВОЇ моделі
+// Відкриття вікна додавання/редагування
 document.getElementById('openModalBtn').onclick = () => {
   editingCarId = null;
   carForm.reset();
@@ -167,13 +193,12 @@ document.getElementById('openModalBtn').onclick = () => {
   addModal.classList.add('open');
 };
 
-// Відкриття вікна для РЕДАГУВАННЯ існуючої моделі
 window.editCar = function(id) {
   const car = cars.find(c => c.id === id);
   if (!car) return;
 
   editingCarId = id;
-  carForm.reset(); // Скидаємо file input
+  carForm.reset();
 
   document.getElementById('carName').value = car.name;
   document.getElementById('carToyId').value = car.toyId || '';
@@ -187,53 +212,64 @@ window.editCar = function(id) {
   addModal.classList.add('open');
 };
 
-// Закриття модального вікна
 document.getElementById('closeModalBtn').onclick = () => {
   editingCarId = null;
   addModal.classList.remove('open');
 };
 
-// Збереження (створення або оновлення)
+// Збереження (створення або оновлення на сервері)
 carForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Збереження...';
+
   const photoFile = document.getElementById('carPhoto').files[0];
   const compressedPhoto = await compressImage(photoFile);
 
-  const carData = {
+  const payload = {
     name: document.getElementById('carName').value.trim(),
-    toyId: document.getElementById('carToyId').value.trim().toUpperCase(),
+    toy_id: document.getElementById('carToyId').value.trim().toUpperCase(),
     series: document.getElementById('carSeries').value.trim(),
-    year: yearInput.value || new Date().getFullYear(),
+    year: yearInput.value || String(new Date().getFullYear()),
     color: document.getElementById('carColor').value.trim(),
     category: document.getElementById('carCategory').value
   };
 
   if (editingCarId !== null) {
-    // Оновлюємо існуючий запис
-    const index = cars.findIndex(c => c.id === editingCarId);
-    if (index !== -1) {
-      cars[index] = {
-        ...cars[index],
-        ...carData,
-        // Якщо вибрано нове фото — замінюємо, якщо ні — залишаємо старе
-        photo: compressedPhoto || cars[index].photo
-      };
+    const existing = cars.find(c => c.id === editingCarId);
+    payload.photo = compressedPhoto || (existing ? existing.photo : '');
+
+    const { error } = await db
+      .from('cars')
+      .update(payload)
+      .eq('id', editingCarId);
+
+    if (error) {
+      alert('Помилка оновлення: ' + error.message);
     }
   } else {
-    // Створюємо новий запис
-    cars.unshift({
-      id: Date.now(),
-      ...carData,
-      photo: compressedPhoto
-    });
+    payload.id = Date.now();
+    payload.photo = compressedPhoto;
+
+    const { error } = await db
+      .from('cars')
+      .insert([payload]);
+
+    if (error) {
+      alert('Помилка додавання: ' + error.message);
+    }
   }
 
-  saveData();
+  submitBtn.disabled = false;
   carForm.reset();
   setCurrentYear();
   editingCarId = null;
   addModal.classList.remove('open');
+  
+  // Оновлюємо список із сервера
+  await loadCarsFromServer();
 });
 
-// Перший запуск
+// Запуск: спочатку показуємо кеш, одразу підтягуємо свіже з сервера
 renderCatalog();
+loadCarsFromServer();
