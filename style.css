@@ -376,3 +376,31 @@ input, select {
 .btn-danger:active, .btn-cancel:active {
   transform: scale(0.97);
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* авторизація */
+.btn-auth {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-auth:hover {
+  border-color: var(--accent);
+}
+
+/* Приховуємо елементи редагування, якщо користувач не авторизований */
+body:not(.is-admin) .fab-add,
+body:not(.is-admin) .btn-delete,
+body:not(.is-admin) .btn-edit {
+  display: none !important;
+}

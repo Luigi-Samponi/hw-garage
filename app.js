@@ -3,7 +3,7 @@ const SUPABASE_URL = 'https://bwmwvfthqpncvsrxdout.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2p1iWlFLVicnpEJR3xy6oA_PASuJq0i';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Реєстрація Service Worker для PWA (лише по http/https)
+// Реєстрація Service Worker для PWA
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
@@ -11,11 +11,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
 }
 
-// Локальний кеш на випадок відсутності мережі
 let cars = JSON.parse(localStorage.getItem('hw_collection')) || [];
 let currentFilter = 'all';
 let searchQuery = '';
 let editingCarId = null;
+let isAdmin = false;
 
 // Елементи DOM
 const grid = document.getElementById('catalogGrid');
@@ -28,10 +28,66 @@ const yearInput = document.getElementById('carYear');
 const modalTitle = addModal.querySelector('.modal-header h2');
 const submitBtn = carForm.querySelector('.btn-submit');
 
+// Елементи авторизації
+const authBtn = document.getElementById('authBtn');
+const loginModal = document.getElementById('loginModal');
+const loginForm = document.getElementById('loginForm');
+const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
 function setCurrentYear() {
   yearInput.value = new Date().getFullYear();
 }
 setCurrentYear();
+
+// Перевірка та оновлення стану авторизації
+function updateAuthUI(session) {
+  isAdmin = Boolean(session);
+  document.body.classList.toggle('is-admin', isAdmin);
+  authBtn.textContent = isAdmin ? 'Вийти' : 'Вхід';
+}
+
+async function initAuth() {
+  const { data: { session } } = await db.auth.getSession();
+  updateAuthUI(session);
+
+  db.auth.onAuthStateChange((_event, newSession) => {
+    updateAuthUI(newSession);
+  });
+}
+
+authBtn.onclick = async () => {
+  if (isAdmin) {
+    await db.auth.signOut();
+  } else {
+    loginForm.reset();
+    loginModal.classList.add('open');
+  }
+};
+
+document.getElementById('closeLoginModalBtn').onclick = () => {
+  loginModal.classList.remove('open');
+};
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginSubmitBtn.disabled = true;
+  loginSubmitBtn.textContent = 'Перевірка...';
+
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  loginSubmitBtn.disabled = false;
+  loginSubmitBtn.textContent = 'Увійти';
+
+  if (error) {
+    alert('Невірний email або пароль');
+    return;
+  }
+
+  loginModal.classList.remove('open');
+});
 
 // Завантаження актуального списку з сервера
 async function loadCarsFromServer() {
@@ -47,7 +103,6 @@ async function loadCarsFromServer() {
     return;
   }
 
-  // Приводимо поля з бази (toy_id) до формату інтерфейсу (toyId)
   cars = data.map(row => ({
     id: row.id,
     name: row.name,
@@ -135,6 +190,7 @@ const deleteCarName = document.getElementById('deleteCarName');
 let carIdToDelete = null;
 
 window.deleteCar = function(id) {
+  if (!isAdmin) return;
   const car = cars.find(c => c.id === id);
   if (!car) return;
   carIdToDelete = id;
@@ -151,22 +207,21 @@ document.getElementById('closeDeleteModalBtn').onclick = closeDeleteModal;
 document.getElementById('cancelDeleteBtn').onclick = closeDeleteModal;
 
 document.getElementById('confirmDeleteBtn').onclick = async () => {
-  if (carIdToDelete !== null) {
-    const id = carIdToDelete;
-    closeDeleteModal();
-    statsDisplay.textContent = 'Видалення...';
+  if (!isAdmin || carIdToDelete === null) return;
+  const id = carIdToDelete;
+  closeDeleteModal();
+  statsDisplay.textContent = 'Видалення...';
 
-    const { error } = await db.from('cars').delete().eq('id', id);
-    if (error) {
-      alert('Помилка видалення з сервера: ' + error.message);
-      renderCatalog();
-      return;
-    }
-
-    cars = cars.filter(c => c.id !== id);
-    localStorage.setItem('hw_collection', JSON.stringify(cars));
+  const { error } = await db.from('cars').delete().eq('id', id);
+  if (error) {
+    alert('Помилка видалення: ' + error.message);
     renderCatalog();
+    return;
   }
+
+  cars = cars.filter(c => c.id !== id);
+  localStorage.setItem('hw_collection', JSON.stringify(cars));
+  renderCatalog();
 };
 
 // Пошук та фільтри
@@ -185,6 +240,7 @@ filterChips.addEventListener('click', (e) => {
 
 // Відкриття вікна додавання/редагування
 document.getElementById('openModalBtn').onclick = () => {
+  if (!isAdmin) return;
   editingCarId = null;
   carForm.reset();
   setCurrentYear();
@@ -194,6 +250,7 @@ document.getElementById('openModalBtn').onclick = () => {
 };
 
 window.editCar = function(id) {
+  if (!isAdmin) return;
   const car = cars.find(c => c.id === id);
   if (!car) return;
 
@@ -220,6 +277,8 @@ document.getElementById('closeModalBtn').onclick = () => {
 // Збереження (створення або оновлення на сервері)
 carForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!isAdmin) return;
+
   submitBtn.disabled = true;
   submitBtn.textContent = 'Збереження...';
 
@@ -266,10 +325,10 @@ carForm.addEventListener('submit', async (e) => {
   editingCarId = null;
   addModal.classList.remove('open');
   
-  // Оновлюємо список із сервера
   await loadCarsFromServer();
 });
 
-// Запуск: спочатку показуємо кеш, одразу підтягуємо свіже з сервера
+// Запуск
+initAuth();
 renderCatalog();
 loadCarsFromServer();
