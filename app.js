@@ -62,6 +62,119 @@ themeToggleBtn.onclick = () => {
   applyTheme(nextTheme);
 };
 
+// Керування мовою (UA / EN)
+const langToggleBtn = document.getElementById('langToggleBtn');
+let currentLang = localStorage.getItem('hw_lang') || 'uk';
+
+const TRANSLATIONS = {
+  uk: {
+    addBtn: 'Додати',
+    loginBtn: 'Вхід',
+    logoutBtn: 'Вийти',
+    totalLabel: 'Всього',
+    syncLabel: 'Синхронізація...',
+    offlineLabel: 'Офлайн',
+    deletingLabel: 'Видалення...',
+    searchPlaceholder: 'Пошук за назвою, кольором, серією або Toy #...',
+    noPhoto: 'Без фото',
+    noCode: 'Без коду',
+    editBtn: 'Редагувати',
+    footerDesc: 'Особистий каталог та облік колекції моделей Hot Wheels у масштабі 1:64.',
+    footerNavTitle: 'Навігація',
+    footerTop: 'На початок сторінки',
+    footerAll: 'Уся колекція',
+    footerRare: 'Рідкісні (TH / STH)',
+    footerResourcesTitle: 'Ресурси',
+    footerCopy: '© 2026 HW Garage. Усі права захищено. Hot Wheels® є зареєстрованою торговою маркою Mattel, Inc.',
+    categories: {
+      'all': 'Усі',
+      'imposter': 'Imposter',
+      'Рідкісні': 'Рідкісні',
+      'Спорткар': 'Спорткар',
+      'Гіперкар': 'Гіперкар',
+      'JDM': 'JDM',
+      'Ретро класика': 'Ретро класика',
+      'SUV / Пікапи': 'SUV / Пікапи',
+      'Електрокар': 'Електрокар',
+      'Міські / Цивільні': 'Міські / Цивільні'
+    }
+  },
+  en: {
+    addBtn: 'Add',
+    loginBtn: 'Log in',
+    logoutBtn: 'Log out',
+    totalLabel: 'Total',
+    syncLabel: 'Syncing...',
+    offlineLabel: 'Offline',
+    deletingLabel: 'Deleting...',
+    searchPlaceholder: 'Search by name, color, series, or Toy #...',
+    noPhoto: 'No photo',
+    noCode: 'No code',
+    editBtn: 'Edit',
+    footerDesc: 'Personal catalog and tracking of 1:64 scale Hot Wheels die-cast collection.',
+    footerNavTitle: 'Navigation',
+    footerTop: 'Back to top',
+    footerAll: 'Full collection',
+    footerRare: 'Rare (TH / STH)',
+    footerResourcesTitle: 'Resources',
+    footerCopy: '© 2026 HW Garage. All rights reserved. Hot Wheels® is a registered trademark of Mattel, Inc.',
+    categories: {
+      'all': 'All',
+      'imposter': 'Imposter',
+      'Рідкісні': 'Rare',
+      'Спорткар': 'Sports Car',
+      'Гіперкар': 'Hypercar',
+      'JDM': 'JDM',
+      'Ретро класика': 'Retro Classic',
+      'SUV / Пікапи': 'SUV / Pickup',
+      'Електрокар': 'Electric',
+      'Міські / Цивільні': 'City / Street'
+    }
+  }
+};
+
+function t(key) {
+  return TRANSLATIONS[currentLang][key] || TRANSLATIONS.uk[key] || key;
+}
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('hw_lang', lang);
+  if (langToggleBtn) {
+    langToggleBtn.textContent = lang === 'uk' ? 'EN' : 'UA';
+  }
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (TRANSLATIONS[lang][key]) el.textContent = TRANSLATIONS[lang][key];
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (TRANSLATIONS[lang][key]) el.placeholder = TRANSLATIONS[lang][key];
+  });
+
+  if (typeof isAdmin !== 'undefined' && authBtn) {
+    authBtn.textContent = isAdmin ? t('logoutBtn') : t('loginBtn');
+  }
+
+  if (typeof renderCatalog === 'function') {
+    renderCatalog();
+  }
+}
+
+if (langToggleBtn) {
+  langToggleBtn.onclick = () => {
+    applyLanguage(currentLang === 'uk' ? 'en' : 'uk');
+  };
+}
+
+window.selectCategoryFromFooter = function(category) {
+  const chip = document.querySelector(`#filterChips .chip[data-filter="${category}"]`);
+  if (chip) chip.click();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
 function setCurrentYear() {
   yearInput.value = new Date().getFullYear();
 }
@@ -71,7 +184,7 @@ setCurrentYear();
 function updateAuthUI(session) {
   isAdmin = Boolean(session);
   document.body.classList.toggle('is-admin', isAdmin);
-  authBtn.textContent = isAdmin ? 'Вийти' : 'Вхід';
+  authBtn.textContent = isAdmin ? t('logoutBtn') : t('loginBtn');
 }
 
 async function initAuth() {
@@ -170,7 +283,6 @@ function compressImage(file, maxWidth = 500) {
 
 // Оновлення лічильників на кнопках фільтрів
 function updateFilterCounts() {
-  // Рахуємо кількість моделей, що підходять під поточний пошуковий запит
   const searchedCars = cars.filter(car =>
     car.name.toLowerCase().includes(searchQuery) ||
     (car.toyId && car.toyId.toLowerCase().includes(searchQuery)) ||
@@ -185,11 +297,12 @@ function updateFilterCounts() {
     }
 
     const filterValue = chip.dataset.filter;
+    const label = TRANSLATIONS[currentLang].categories[filterValue] || filterValue;
     const count = filterValue === 'all'
       ? searchedCars.length
       : searchedCars.filter(c => c.category === filterValue).length;
 
-    chip.innerHTML = `${chip.dataset.label} <span class="chip-count">${count}</span>`;
+    chip.innerHTML = `${label} <span class="chip-count">${count}</span>`;
   });
 }
 
@@ -208,18 +321,18 @@ function renderCatalog() {
     return true;
   });
 
-  statsDisplay.textContent = `Всього: ${cars.length}`;
+  statsDisplay.textContent = `${t('totalLabel')}: ${cars.length}`;
   grid.innerHTML = '';
 
   filtered.forEach(car => {
-    const isRare = car.category === 'Рідкісні';
     const card = document.createElement('div');
-    card.className = `car-card ${isRare ? 'is-rare' : ''}`;
+    card.className = car.category === 'Рідкісні' ? 'car-card is-rare' : 'car-card';
 
-    const badgeHtml = car.category ? `<span class="car-badge">${car.category}</span>` : '';
+    const catLabel = TRANSLATIONS[currentLang].categories[car.category] || car.category;
+    const badgeHtml = car.category ? `<span class="car-badge">${catLabel}</span>` : '';
     const imgHtml = car.photo 
       ? `<img src="${car.photo}" class="car-img" alt="${car.name}">`
-      : `<div class="car-img">Без фото</div>`;
+      : `<div class="car-img">${t('noPhoto')}</div>`;
 
     card.innerHTML = `
       ${badgeHtml}
@@ -229,10 +342,10 @@ function renderCatalog() {
         <div class="car-title">${car.name}</div>
         <div class="car-meta">${car.series || '—'} (${car.year})</div>
         <div class="car-footer">
-          <span>${car.toyId ? '#' + car.toyId : 'Без коду'}</span>
+          <span>${car.toyId ? '#' + car.toyId : t('noCode')}</span>
           <span>${car.color || '—'}</span>
         </div>
-        <button type="button" class="btn-edit" onclick="editCar(${car.id})">Редагувати</button>
+        <button type="button" class="btn-edit" onclick="editCar(${car.id})">${t('editBtn')}</button>
       </div>
     `;
     grid.appendChild(card);
@@ -386,5 +499,6 @@ carForm.addEventListener('submit', async (e) => {
 
 // Запуск
 initAuth();
+applyLanguage(currentLang);
 renderCatalog();
 loadCarsFromServer();

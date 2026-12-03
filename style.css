@@ -34,9 +34,15 @@
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
-  padding-bottom: 24px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.catalog-grid {
+  flex: 1;
 }
 
 /* Верхня панель */
@@ -516,4 +522,103 @@ body:not(.is-admin) .btn-edit {
   background: linear-gradient(135deg, #facc15, #ca8a04);
   border-color: #eab308;
   color: #0f172a;
+}
+
+/* Кнопка перемикання мови */
+.btn-lang {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-lang:hover {
+  border-color: var(--accent);
+}
+
+.btn-lang:active {
+  transform: scale(0.95);
+}
+
+/* Футер сайту */
+.app-footer {
+  margin-top: 32px;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 20px 22px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 24px;
+}
+
+.footer-logo {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.footer-logo span {
+  color: var(--accent);
+}
+
+.footer-desc {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  max-width: 300px;
+}
+
+.footer-col h4 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.footer-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.footer-col a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.83rem;
+  transition: color 0.15s ease;
+}
+
+.footer-col a:hover {
+  color: var(--accent);
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 0.76rem;
+}
+
+@media (max-width: 640px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
 }

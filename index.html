@@ -14,6 +14,7 @@
     <div class="header-top">
       <h1>HW <span>GARAGE</span></h1>
       <div class="header-actions">
+        <button type="button" class="btn-lang" id="langToggleBtn" title="Змінити мову / Switch language">EN</button>
         <button type="button" class="btn-add-header" id="openModalBtn">Додати</button>
         <div class="stats" id="statsDisplay">Всього: 0</div>
         <button type="button" class="btn-theme" id="themeToggleBtn" aria-label="Змінити тему" title="Змінити тему">☀️</button>
@@ -22,7 +23,7 @@
     </div>    
 
     <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Пошук за назвою, кольором, серією або Toy #...">
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Пошук за назвою, кольором, серією або Toy #...">
     </div>
 
     <div class="filter-chips" id="filterChips">
@@ -42,6 +43,40 @@
   <main class="catalog-grid" id="catalogGrid">
     <!-- Картки моделей рендеряться тут -->
   </main>
+
+  <!-- Футер сайту -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <div class="footer-col footer-brand">
+        <div class="footer-logo">HW <span>GARAGE</span></div>
+        <p class="footer-desc" data-i18n="footerDesc">
+          Особистий каталог та облік колекції моделей Hot Wheels у масштабі 1:64.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="footerNavTitle">Навігація</h4>
+        <ul>
+          <li><a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" data-i18n="footerTop">На початок сторінки</a></li>
+          <li><a href="#" onclick="selectCategoryFromFooter('all'); return false;" data-i18n="footerAll">Уся колекція</a></li>
+          <li><a href="#" onclick="selectCategoryFromFooter('Рідкісні'); return false;" data-i18n="footerRare">Рідкісні (TH / STH)</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="footerResourcesTitle">Ресурси</h4>
+        <ul>
+          <li><a href="https://hotwheels.fandom.com/wiki/Hot_Wheels" target="_blank" rel="noopener">Hot Wheels Wiki (Fandom)</a></li>
+          <li><a href="https://creations.mattel.com/pages/hot-wheels-collectors" target="_blank" rel="noopener">Mattel Creations</a></li>
+          <li><a href="https://www.hwtreasure.com/" target="_blank" rel="noopener">HW Treasure Hunts</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p data-i18n="footerCopy">© 2026 HW Garage. Усі права захищено. Hot Wheels® є зареєстрованою торговою маркою Mattel, Inc.</p>
+    </div>
+  </footer>
 
   <!-- Модальне вікно додавання -->
   <div class="modal-overlay" id="addModal">
