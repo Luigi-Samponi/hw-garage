@@ -1,182 +1,135 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <title>HW Garage — Облік колекції</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW Garage</title>
+<meta name="description" content="Особистий каталог колекції Hot Wheels 1:64">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111214">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;700;800&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <header class="app-header">
-    <div class="header-top">
-      <h1>HW <span>GARAGE</span></h1>
-      <div class="header-actions">
-        <button type="button" class="btn-lang" id="langToggleBtn" title="Змінити мову / Switch language">EN</button>
-        <button type="button" class="btn-add-header" id="openModalBtn">Додати</button>
-        <div class="stats" id="statsDisplay">Всього: 0</div>
-        <button type="button" class="btn-theme" id="themeToggleBtn" aria-label="Змінити тему" title="Змінити тему">☀️</button>
-        <button type="button" class="btn-auth" id="authBtn">Вхід</button>
-      </div>    
-    </div>    
-
-    <div class="search-bar">
-      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Пошук за назвою, кольором, серією або Toy #...">
-    </div>
-
-    <div class="filter-chips" id="filterChips">
-      <button class="chip active" data-filter="all">Усі</button>
-      <button class="chip" data-filter="imposter">Imposter</button>
-      <button class="chip chip-rare" data-filter="Рідкісні">Рідкісні</button>
-      <button class="chip" data-filter="Спорткар">Спорткар</button>
-      <button class="chip" data-filter="Гіперкар">Гіперкар</button>
-      <button class="chip" data-filter="JDM">JDM</button>
-      <button class="chip" data-filter="Ретро класика">Ретро класика</button>
-      <button class="chip" data-filter="SUV / Пікапи">SUV / Пікапи</button>
-      <button class="chip" data-filter="Електрокар">Електрокар</button>
-      <button class="chip" data-filter="Міські / Цивільні">Міські / Цивільні</button>
-    </div>  
-  </header>
-
-  <main class="catalog-grid" id="catalogGrid">
-    <!-- Картки моделей рендеряться тут -->
-  </main>
-
-  <!-- Футер сайту -->
-  <footer class="app-footer">
-    <div class="footer-container">
-      <div class="footer-col footer-brand">
-        <div class="footer-logo">HW <span>GARAGE</span></div>
-        <p class="footer-desc" data-i18n="footerDesc">
-          Особистий каталог та облік колекції моделей Hot Wheels у масштабі 1:64.
-        </p>
-      </div>
-
-      <div class="footer-col">
-        <h4 data-i18n="footerNavTitle">Навігація</h4>
-        <ul>
-          <li><a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" data-i18n="footerTop">На початок сторінки</a></li>
-          <li><a href="#" onclick="selectCategoryFromFooter('all'); return false;" data-i18n="footerAll">Уся колекція</a></li>
-          <li><a href="#" onclick="selectCategoryFromFooter('Рідкісні'); return false;" data-i18n="footerRare">Рідкісні (TH / STH)</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4 data-i18n="footerResourcesTitle">Ресурси</h4>
-        <ul>
-          <li><a href="https://hotwheels.fandom.com/wiki/Hot_Wheels" target="_blank" rel="noopener">Hot Wheels Wiki (Fandom)</a></li>
-          <li><a href="https://creations.mattel.com/pages/hot-wheels-collectors" target="_blank" rel="noopener">Mattel Creations</a></li>
-          <li><a href="https://www.hwtreasure.com/" target="_blank" rel="noopener">HW Treasure Hunts</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p data-i18n="footerCopy">© 2026 HW Garage. Усі права захищено. Hot Wheels® є зареєстрованою торговою маркою Mattel, Inc.</p>
-    </div>
-  </footer>
-
-  <!-- Модальне вікно додавання -->
-  <div class="modal-overlay" id="addModal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>Нова модель</h2>
-        <button class="close-btn" id="closeModalBtn">&times;</button>
-      </div>
-      
-      <form id="carForm">
-        <div class="form-group">
-          <label>Фото моделі (камера або галерея)</label>
-          <input type="file" id="carPhoto" accept="image/*" capture="environment">
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Назва моделі *</label>
-            <input type="text" id="carName" placeholder="'71 Datsun 510" required>
-          </div>
-          <div class="form-group small">
-            <label>Toy # *</label>
-            <input type="text" id="carToyId" placeholder="HKG43" required>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Серія *</label>
-            <input type="text" id="carSeries" placeholder="HW J-Imports" required>
-          </div>
-          <div class="form-group small">
-            <label>Рік</label>
-            <input type="number" id="carYear">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Колір *</label>
-            <input type="text" id="carColor" placeholder="Червоний металік" required>
-          </div>
-          <div class="form-group">
-            <label>Категорія</label>
-            <select id="carCategory">
-              <option value="imposter">Imposter</option>
-              <option value="Спорткар">Спорткар</option>
-              <option value="Гіперкар">Гіперкар</option>
-              <option value="JDM">JDM</option>
-              <option value="Ретро класика">Ретро класика</option>
-              <option value="SUV / Пікапи">SUV / Пікапи</option>
-              <option value="Електрокар">Електрокар</option>
-              <option value="Міські / Цивільні">Міські / Цивільні</option>
-              <option value="Рідкісні">Рідкісні (TH / STH / Chase)</option>
-            </select>
-          </div>
-        </div>
-
-        <button type="submit" class="btn-submit">Зберегти в гараж</button>
-      </form>
-    </div>
+<header class="bar"><div class="wrap">
+  <h1 class="logo">HW <span>Garage</span></h1>
+  <div class="acts">
+    <button type="button" class="hb primary admin-only" id="addBtn" data-i18n="add">Додати</button>
+    <button type="button" class="hb" id="langBtn" aria-label="Змінити мову / Switch language">EN</button>
+    <button type="button" class="hb" id="authBtn" data-i18n="login">Вхід</button>
   </div>
+</div></header>
 
-  <!-- Модальне вікно підтвердження видалення -->
-  <div class="modal-overlay" id="deleteModal">
-    <div class="modal-content confirm-modal">
-      <div class="modal-header">
-        <h2>Видалити модель?</h2>
-        <button class="close-btn" id="closeDeleteModalBtn">&times;</button>
+<main>
+  <div class="wrap find">
+    <label for="q" data-i18n="searchLabel">Пошук у гаражі</label>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="searchPh" placeholder="Код на днищі, назва, марка чи фарба">
+    <div class="verdict" id="verdict" hidden></div>
+  </div>
+  <div class="specw">
+    <div class="spec" id="spec" aria-hidden="true"></div>
+    <span class="tip" id="tip" hidden></span>
+  </div>
+  <div class="wrap">
+    <p class="cap" data-i18n="bandCap">Уся колекція за кольором фарби. Клік по смужці відкриває машинку.</p>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="vals" id="vals"></div>
+    <div class="res">
+      <span class="cnt" id="cnt" aria-live="polite"></span>
+      <span class="status" id="status"></span>
+      <div class="act" id="act"></div>
+      <label class="sort"><span data-i18n="sortLabel">Сортування</span>
+        <select id="sort">
+          <option value="color" data-i18n="sColor">Колір фарби</option>
+          <option value="new" data-i18n="sNew">Нові спершу</option>
+          <option value="make" data-i18n="sMake">Марка</option>
+          <option value="my" data-i18n="sMy">Рік моделі</option>
+          <option value="series" data-i18n="sSeries">Серія</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap"><p data-i18n="foot">Особистий каталог моделей Hot Wheels у масштабі 1:64. Hot Wheels® є зареєстрованою торговою маркою Mattel, Inc.</p></div></footer>
+
+<dialog id="dlgCar" aria-labelledby="carTitle">
+  <button type="button" class="x" data-close data-i18n-aria="close" aria-label="Закрити">×</button>
+  <div class="dlg" id="carBody"></div>
+</dialog>
+
+<dialog id="dlgForm" class="fdlg" aria-labelledby="formTitle">
+  <form id="carForm" class="fbody">
+    <h2 id="formTitle">Нова машинка</h2>
+    <div class="field">
+      <label for="f-photo" data-i18n="fPhoto">Фото (камера або галерея)</label>
+      <input id="f-photo" type="file" accept="image/*">
+      <img id="f-prev" class="prev" alt="" hidden>
+    </div>
+    <div class="field">
+      <label for="f-name" data-i18n="fName">Назва моделі</label>
+      <input id="f-name" required autocomplete="off" placeholder="'71 Datsun 510">
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="f-toy" data-i18n="fToy">Код на днищі (Toy #)</label>
+        <input id="f-toy" autocomplete="off" autocapitalize="characters" placeholder="HKG43">
       </div>
-      <p class="confirm-text">Ви дійсно хочете прибрати <strong id="deleteCarName">цю модель</strong> з гаража?</p>
-      <div class="confirm-actions">
-        <button type="button" class="btn-cancel" id="cancelDeleteBtn">Скасувати</button>
-        <button type="button" class="btn-danger" id="confirmDeleteBtn">Видалити</button>
+      <div class="field">
+        <label for="f-year" data-i18n="fYear">Рік випуску</label>
+        <input id="f-year" type="number" inputmode="numeric" min="1968" max="2100">
       </div>
     </div>
-  </div>
-
-  <!-- Модальне вікно входу для власника -->
-  <div class="modal-overlay" id="loginModal">
-    <div class="modal-content confirm-modal">
-      <div class="modal-header">
-        <h2>Вхід для власника</h2>
-        <button class="close-btn" id="closeLoginModalBtn">&times;</button>
-      </div>
-      <form id="loginForm">
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="loginEmail" placeholder="admin@example.com" required>
-        </div>
-        <div class="form-group">
-          <label>Пароль</label>
-          <input type="password" id="loginPassword" placeholder="••••••••" required>
-        </div>
-        <button type="submit" class="btn-submit" id="loginSubmitBtn">Увійти</button>
-      </form>
+    <p class="warn" id="f-dup" hidden></p>
+    <div class="field">
+      <label for="f-series" data-i18n="fSeries">Серія</label>
+      <input id="f-series" list="dl-series" required autocomplete="off" placeholder="J-Imports">
     </div>
-  </div>
+    <div class="field">
+      <label for="f-color" data-i18n="fColor">Фарба</label>
+      <div class="paint-in"><span class="chipdot" id="f-chip"></span><input id="f-color" list="dl-color" required autocomplete="off" placeholder="Metalflake Blu Francia"></div>
+    </div>
+    <div class="field">
+      <label for="f-cat" data-i18n="fCat">Категорія</label>
+      <select id="f-cat"></select>
+    </div>
+    <div class="btns">
+      <button type="submit" class="btn primary" id="f-save" data-i18n="save">Зберегти</button>
+      <button type="button" class="btn" data-close data-i18n="cancel">Скасувати</button>
+    </div>
+    <datalist id="dl-series"></datalist>
+    <datalist id="dl-color"></datalist>
+  </form>
+</dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js"></script>
+<dialog id="dlgLogin" class="fdlg" aria-labelledby="loginTitle">
+  <form id="loginForm" class="fbody">
+    <h2 id="loginTitle" data-i18n="loginTitle">Вхід для власника</h2>
+    <div class="field">
+      <label for="l-email">Email</label>
+      <input id="l-email" type="email" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="l-pass" data-i18n="pass">Пароль</label>
+      <input id="l-pass" type="password" autocomplete="current-password" required>
+    </div>
+    <p class="warn" id="l-err" hidden></p>
+    <div class="btns">
+      <button type="submit" class="btn primary" id="l-go" data-i18n="enter">Увійти</button>
+      <button type="button" class="btn" data-close data-i18n="cancel">Скасувати</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
 </body>
 </html>
