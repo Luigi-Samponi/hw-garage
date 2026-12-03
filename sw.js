@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hw-garage-v3.4';
+const CACHE_NAME = 'hw-garage-v3.5';
 const ASSETS = [
   './',
   './index.html',
